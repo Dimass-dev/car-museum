@@ -30,7 +30,7 @@ interface Scene3DProps {
 const WHEEL_GROUP_NAMES = new Set(['wheel_fl', 'wheel_fr', 'wheel_rl', 'wheel_rr']);
 const RIM_MESH_NAMES = new Set(['rim_fl', 'rim_fr', 'rim_rl', 'rim_rr', 'wheel']);
 const TRIM_MESH_NAMES = new Set(['trim', 'steering_trim']);
-const CARBON_MESH_NAMES = new Set(['carbon_fibre_trim', 'carbon fibre', 'steering_carbon']);
+const CARBON_MESH_NAMES = new Set(['carbon_fibre_trim', 'carbon_fibre', 'steering_carbon']);
 const YELLOW_ACCENT_NAMES = new Set(['yellow_trim', 'centre', 'steering_centre']);
 const TAILLIGHT_NAMES = new Set(['lights_red', 'brakes', 'steering_red_lights']);
 const DARK_INTERIOR_NAMES = new Set([
@@ -83,7 +83,11 @@ function FerrariCarModel({ paint, trimFinish, scrollRef, onLoaded }: FerrariCarP
 
     clone.traverse((child) => {
       const name = child.name || '';
-      if (WHEEL_GROUP_NAMES.has(name)) {
+      const rawName =
+        (typeof child.userData?.name === 'string' && child.userData.name) || name;
+      const baseName = rawName.replace(/_\d+$/, '').replace(/\s+/g, '_');
+
+      if (WHEEL_GROUP_NAMES.has(baseName)) {
         wheels.push(child);
       }
 
@@ -95,7 +99,7 @@ function FerrariCarModel({ paint, trimFinish, scrollRef, onLoaded }: FerrariCarP
       const matName = origMat?.name || '';
 
       // Primary Ferrari 458 Italia exterior bodywork
-      if (name === 'body' || matName === 'Body_Color') {
+      if (baseName === 'body' || matName === 'Body_Color') {
         const bodyMat = new THREE.MeshPhysicalMaterial({
           color: new THREE.Color(paint.hex),
           metalness: paint.metalness,
@@ -110,8 +114,8 @@ function FerrariCarModel({ paint, trimFinish, scrollRef, onLoaded }: FerrariCarP
         return;
       }
 
-      // 20" Forged 5-spoke star rims & barrels
-      if (RIM_MESH_NAMES.has(name)) {
+      // 20" Forged 5-spoke star rims & barrels across all 4 wheels
+      if (RIM_MESH_NAMES.has(baseName)) {
         const rimMat = new THREE.MeshStandardMaterial({
           color: new THREE.Color(activeTrim.rimHex),
           metalness: activeTrim.rimMetalness,
@@ -124,7 +128,7 @@ function FerrariCarModel({ paint, trimFinish, scrollRef, onLoaded }: FerrariCarP
       }
 
       // Cabin leather accent trim (trim & steering_trim)
-      if (TRIM_MESH_NAMES.has(name) || matName === 'Leather_red') {
+      if (TRIM_MESH_NAMES.has(baseName) || matName === 'Leather_red') {
         const trimMat = new THREE.MeshStandardMaterial({
           color: new THREE.Color(activeTrim.trimHex),
           metalness: 0.08,
@@ -137,7 +141,7 @@ function FerrariCarModel({ paint, trimFinish, scrollRef, onLoaded }: FerrariCarP
       }
 
       // Carbon fiber exterior/interior trim
-      if (CARBON_MESH_NAMES.has(name) || matName === 'Carbon_Fiber') {
+      if (CARBON_MESH_NAMES.has(baseName) || matName === 'Carbon_Fiber') {
         const carbonMat = new THREE.MeshPhysicalMaterial({
           color: new THREE.Color(activeTrim.carbonHex),
           metalness: 0.34,
@@ -152,7 +156,7 @@ function FerrariCarModel({ paint, trimFinish, scrollRef, onLoaded }: FerrariCarP
       }
 
       // Windshield, side glass, and rear V8 engine showcase window
-      if (name === 'glass' || matName === 'Glass_Gray') {
+      if (baseName === 'glass' || matName === 'Glass_Gray') {
         child.material = new THREE.MeshPhysicalMaterial({
           color: new THREE.Color('#0c1118'),
           metalness: 0.15,
@@ -168,7 +172,7 @@ function FerrariCarModel({ paint, trimFinish, scrollRef, onLoaded }: FerrariCarP
       }
 
       // Front bi-xenon headlight projector lenses
-      if (name === 'lights' || matName === 'Projector_Glass') {
+      if (baseName === 'lights' || matName === 'Projector_Glass') {
         child.material = new THREE.MeshPhysicalMaterial({
           color: new THREE.Color('#e8f1ff'),
           metalness: 0.2,
@@ -183,7 +187,7 @@ function FerrariCarModel({ paint, trimFinish, scrollRef, onLoaded }: FerrariCarP
       }
 
       // Signature Ferrari 458 vertical LED daytime running strips
-      if (name === 'leds' || matName === 'Turn_Signal_LED') {
+      if (baseName === 'leds' || matName === 'Turn_Signal_LED') {
         child.material = new THREE.MeshStandardMaterial({
           color: '#fff9ed',
           emissive: new THREE.Color('#ffefd6'),
@@ -196,7 +200,7 @@ function FerrariCarModel({ paint, trimFinish, scrollRef, onLoaded }: FerrariCarP
       }
 
       // Iconic circular rear taillights & high-mounted brake lamp
-      if (TAILLIGHT_NAMES.has(name) || matName === 'Taillight_Glass') {
+      if (TAILLIGHT_NAMES.has(baseName) || matName === 'Taillight_Glass') {
         child.material = new THREE.MeshStandardMaterial({
           color: '#ff1624',
           emissive: new THREE.Color('#ff0e1e'),
@@ -209,7 +213,7 @@ function FerrariCarModel({ paint, trimFinish, scrollRef, onLoaded }: FerrariCarP
       }
 
       // Scuderia Ferrari yellow badges, wheel caps & caliper accents
-      if (YELLOW_ACCENT_NAMES.has(name) || matName === 'Ferrari_Yellow') {
+      if (YELLOW_ACCENT_NAMES.has(baseName) || matName === 'Ferrari_Yellow') {
         child.material = new THREE.MeshPhysicalMaterial({
           color: new THREE.Color('#f5c400'),
           metalness: 0.24,
@@ -222,7 +226,7 @@ function FerrariCarModel({ paint, trimFinish, scrollRef, onLoaded }: FerrariCarP
       }
 
       // Mirror chrome badges, Cavallino Rampante & triple exhaust tips
-      if (name === 'chrome' || matName === 'metal_chrome') {
+      if (baseName === 'chrome' || matName === 'metal_chrome') {
         child.material = new THREE.MeshStandardMaterial({
           color: new THREE.Color('#e6ebf2'),
           metalness: 0.98,
@@ -232,8 +236,8 @@ function FerrariCarModel({ paint, trimFinish, scrollRef, onLoaded }: FerrariCarP
         return;
       }
 
-      // Drilled Brembo carbon-ceramic brake rotors
-      if (name === 'brake') {
+      // Drilled Brembo carbon-ceramic brake rotors across all 4 wheels
+      if (baseName === 'brake') {
         child.material = new THREE.MeshStandardMaterial({
           color: new THREE.Color('#5a606a'),
           metalness: 0.72,
@@ -244,7 +248,7 @@ function FerrariCarModel({ paint, trimFinish, scrollRef, onLoaded }: FerrariCarP
       }
 
       // Brushed metal details (exhaust hardware, engine bay & steering paddles)
-      if (name === 'metal' || name === 'steering_metal') {
+      if (baseName === 'metal' || baseName === 'steering_metal') {
         child.material = new THREE.MeshStandardMaterial({
           color: new THREE.Color('#b4bcc8'),
           metalness: 0.92,
@@ -254,8 +258,8 @@ function FerrariCarModel({ paint, trimFinish, scrollRef, onLoaded }: FerrariCarP
         return;
       }
 
-      // Pirelli P Zero tires
-      if (name === 'tire') {
+      // Pirelli P Zero tires across all 4 wheels
+      if (baseName === 'tire') {
         child.material = new THREE.MeshStandardMaterial({
           color: new THREE.Color('#121418'),
           metalness: 0.06,
@@ -266,7 +270,7 @@ function FerrariCarModel({ paint, trimFinish, scrollRef, onLoaded }: FerrariCarP
       }
 
       // Front/rear aerodynamic grilles & wipers
-      if (name === 'grills' || name === 'wipers') {
+      if (baseName === 'grills' || baseName === 'wipers') {
         child.material = new THREE.MeshStandardMaterial({
           color: new THREE.Color('#13161b'),
           metalness: 0.32,
@@ -276,12 +280,12 @@ function FerrariCarModel({ paint, trimFinish, scrollRef, onLoaded }: FerrariCarP
         return;
       }
 
-      // Dark cabin leather, carpet & plastics
-      if (DARK_INTERIOR_NAMES.has(name)) {
+      // Dark cabin leather, carpet, plastics & wheel lug nuts
+      if (DARK_INTERIOR_NAMES.has(baseName)) {
         child.material = new THREE.MeshStandardMaterial({
-          color: new THREE.Color(name === 'carpet' ? '#16181d' : '#1c1f26'),
+          color: new THREE.Color(baseName === 'carpet' ? '#16181d' : '#1c1f26'),
           metalness: 0.08,
-          roughness: name === 'carpet' ? 0.92 : 0.68,
+          roughness: baseName === 'carpet' ? 0.92 : 0.68,
           envMapIntensity: 0.85,
         });
         return;
