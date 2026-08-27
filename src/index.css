@@ -64,9 +64,9 @@
   }
 
   .glass-panel {
-    background: rgba(11, 12, 14, 0.72);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
+    background: rgba(11, 12, 14, 0.84);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
     border: 1px solid rgba(228, 231, 236, 0.1);
   }
 

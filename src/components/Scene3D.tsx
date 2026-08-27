@@ -4,7 +4,6 @@ import {
   ContactShadows,
   Environment,
   Lightformer,
-  MeshReflectorMaterial,
   useGLTF,
 } from '@react-three/drei';
 import * as THREE from 'three';
@@ -92,8 +91,6 @@ function FerrariCarModel({ paint, trimFinish, scrollRef, onLoaded }: FerrariCarP
       }
 
       if (!(child instanceof THREE.Mesh)) return;
-      child.castShadow = true;
-      child.receiveShadow = true;
 
       const origMat = child.material as THREE.MeshStandardMaterial | undefined;
       const matName = origMat?.name || '';
@@ -384,21 +381,14 @@ function StudioFloor({ accentHex }: StudioFloorProps) {
 
   return (
     <group>
-      {/* Reflective matte-carbon showroom floor */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.002, 0]} receiveShadow>
+      {/* Satin-carbon showroom floor with studio IBL reflections */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.002, 0]}>
         <planeGeometry args={[48, 48]} />
-        <MeshReflectorMaterial
-          blur={[320, 120]}
-          resolution={512}
-          mixBlur={0.92}
-          mixStrength={32}
-          roughness={0.82}
-          depthScale={0.75}
-          minDepthThreshold={0.4}
-          maxDepthThreshold={1.4}
-          color="#0a0c0f"
-          metalness={0.62}
-          mirror={0.42}
+        <meshStandardMaterial
+          color="#0b0d11"
+          metalness={0.55}
+          roughness={0.36}
+          envMapIntensity={1.15}
         />
       </mesh>
 
@@ -426,7 +416,8 @@ function StudioFloor({ accentHex }: StudioFloorProps) {
         scale={11.5}
         blur={1.85}
         far={2.6}
-        resolution={512}
+        frames={1}
+        resolution={256}
         color="#000000"
       />
     </group>
@@ -435,16 +426,27 @@ function StudioFloor({ accentHex }: StudioFloorProps) {
 
 interface CameraRigProps {
   scrollRef: React.MutableRefObject<ScrollStateRef>;
+  scrimRef: React.RefObject<HTMLDivElement>;
   cameraPreset: CameraPreset;
   accentHex: string;
 }
 
-function CameraRig({ scrollRef, cameraPreset, accentHex }: CameraRigProps) {
+function CameraRig({ scrollRef, scrimRef, cameraPreset, accentHex }: CameraRigProps) {
   const { camera, size } = useThree();
   const currentPos = useRef(new THREE.Vector3(-2.95, 1.12, -3.65));
   const currentTarget = useRef(new THREE.Vector3(-0.88, 0.46, -0.05));
   const desiredPos = useRef(new THREE.Vector3());
   const desiredTarget = useRef(new THREE.Vector3());
+  const heroPos = useRef(new THREE.Vector3());
+  const heroTarget = useRef(new THREE.Vector3());
+  const orbitPos = useRef(new THREE.Vector3());
+  const orbitTarget = useRef(new THREE.Vector3());
+  const galleryPos = useRef(new THREE.Vector3());
+  const galleryTarget = useRef(new THREE.Vector3());
+  const configPos = useRef(new THREE.Vector3());
+  const configTarget = useRef(new THREE.Vector3());
+  const scrimOpacityRef = useRef(0);
+  const lastWrittenScrimRef = useRef(-1);
   const accentLightRef = useRef<THREE.SpotLight>(null);
   const targetAccent = useMemo(() => new THREE.Color(accentHex), [accentHex]);
 
@@ -458,85 +460,124 @@ function CameraRig({ scrollRef, cameraPreset, accentHex }: CameraRigProps) {
     const driftX = s.pointerX * 0.18;
     const driftY = s.pointerY * 0.08 + Math.sin(t * 0.55) * 0.03;
 
-    // Determine camera pose strictly from mutable scrollRef
-    if (s.configuratorWeight > 0.35) {
-      // Configurator interactive showroom framing
-      const offsetX = isMobile ? 0 : 0.92;
-      if (cameraPreset === 'front') {
-        desiredPos.current.set(2.55, 1.12, -4.15);
-        desiredTarget.current.set(offsetX * 0.5, 0.48, -0.2);
-      } else if (cameraPreset === 'side') {
-        desiredPos.current.set(5.4, 1.08, 0.05);
-        desiredTarget.current.set(0, 0.5, isMobile ? 0 : 0.52);
-      } else if (cameraPreset === 'rear') {
-        desiredPos.current.set(-2.95, 1.48, 3.85);
-        desiredTarget.current.set(-offsetX * 0.45, 0.54, 0.25);
-      } else if (cameraPreset === 'top') {
-        desiredPos.current.set(1.55, 4.95, -2.05);
-        desiredTarget.current.set(0, 0.22, 0.15);
-      } else {
-        // 'auto' gentle turntable sweep in configurator
-        const angle = -0.62 + Math.sin(t * 0.22) * 0.35;
-        const radius = isMobile ? 5.65 : 4.88;
-        desiredPos.current.set(
-          Math.sin(angle) * radius,
-          1.3 + driftY,
-          -Math.cos(angle) * radius
-        );
-        desiredTarget.current.set(isMobile ? 0 : -0.72, 0.5, 0.05);
-      }
-    } else if (s.orbitProgress > 0.001 && s.orbitProgress < 0.999) {
-      // Pinned 360° Showroom Orbit
-      const op = s.orbitProgress;
-      const startAngle = -0.72; // Front-3/4 start
+    const op = THREE.MathUtils.clamp(s.orbitProgress, 0, 1);
+    const wOrbit = THREE.MathUtils.smoothstep(op, 0.0, 0.08);
+    const wGallery = THREE.MathUtils.smoothstep(op, 0.92, 1.0);
+    const wConfig = THREE.MathUtils.smoothstep(s.configuratorWeight, 0.0, 0.85);
+
+    // 1. Hero dramatic front-three-quarter pose
+    const heroBlend = THREE.MathUtils.clamp(s.progress / 0.14, 0, 1);
+    const baseRadius = isMobile ? 5.7 : 4.68;
+    const heroAngle = -0.68 - heroBlend * 0.04;
+    heroPos.current.set(
+      Math.sin(heroAngle) * baseRadius + driftX,
+      1.05 + heroBlend * 0.12 + driftY,
+      -Math.cos(heroAngle) * baseRadius
+    );
+    // Shift target left on desktop so Ferrari sits prominently on the right half of hero
+    heroTarget.current.set(isMobile ? 0 : -0.92, 0.46, -0.08);
+
+    desiredPos.current.copy(heroPos.current);
+    desiredTarget.current.copy(heroTarget.current);
+
+    // 2. Smoothly blend Hero -> Pinned 360° Showroom Orbit
+    if (wOrbit > 0) {
+      const startAngle = -0.72; // Matches hero exit azimuth
       const angle = startAngle + op * Math.PI * 2;
       // Vary radius and elevation across chapters: Aero (low), Chassis (mid), Engine V8 (higher rear reveal)
       const engineEmphasis = Math.max(0, Math.sin((op - 0.55) * Math.PI * 1.4));
       const radius = (isMobile ? 5.85 : 4.78) - engineEmphasis * 0.42;
       const height = 1.08 + Math.sin(op * Math.PI) * 0.55 + engineEmphasis * 0.4;
 
-      desiredPos.current.set(
+      orbitPos.current.set(
         Math.sin(angle) * radius + driftX * 0.5,
         height + driftY * 0.5,
         -Math.cos(angle) * radius
       );
       // Slight lateral lookAt offset on desktop so callout card never obscures the 458 Italia
       const lateralShift = isMobile ? 0 : -0.45 * Math.cos(angle);
-      desiredTarget.current.set(lateralShift, 0.48 + engineEmphasis * 0.1, 0.05);
-    } else if (s.progress >= 0.48 && s.configuratorWeight <= 0.35) {
-      // Telemetry & Detail Gallery dramatic silhouette angle
-      const subP = THREE.MathUtils.clamp((s.progress - 0.48) / 0.36, 0, 1);
-      const angle = -0.72 + Math.PI * 2 + subP * 0.95;
-      const radius = isMobile ? 6.2 : 5.45;
-      desiredPos.current.set(
-        Math.sin(angle) * radius + driftX * 0.3,
-        1.5 + subP * 0.75,
-        -Math.cos(angle) * radius
-      );
-      desiredTarget.current.set(0, 0.48, 0);
-    } else {
-      // Hero dramatic front-three-quarter angle
-      const heroBlend = THREE.MathUtils.clamp(s.progress / 0.14, 0, 1);
-      const baseRadius = isMobile ? 5.7 : 4.68;
-      const heroAngle = -0.68 - heroBlend * 0.04;
-      desiredPos.current.set(
-        Math.sin(heroAngle) * baseRadius + driftX,
-        1.05 + heroBlend * 0.12 + driftY,
-        -Math.cos(heroAngle) * baseRadius
-      );
-      // Shift target left on desktop so Ferrari sits prominently on the right half of hero
-      desiredTarget.current.set(isMobile ? 0 : -0.92, 0.46, -0.08);
+      orbitTarget.current.set(lateralShift, 0.48 + engineEmphasis * 0.1, 0.05);
+
+      desiredPos.current.lerp(orbitPos.current, wOrbit);
+      desiredTarget.current.lerp(orbitTarget.current, wOrbit);
     }
 
-    const damp = 1 - Math.exp(-4.8 * dt);
-    currentPos.current.lerp(desiredPos.current, damp);
-    currentTarget.current.lerp(desiredTarget.current, damp);
+    // 3. Smoothly blend Orbit -> Telemetry & Detail Gallery dramatic silhouette angle
+    if (wGallery > 0) {
+      const subP = THREE.MathUtils.smoothstep(s.progress, 0.46, 0.86);
+      const galleryAngle = -0.72 + Math.PI * 2 + subP * 0.95;
+      const galleryRadius = isMobile ? 6.2 : 5.45;
+      galleryPos.current.set(
+        Math.sin(galleryAngle) * galleryRadius + driftX * 0.3,
+        1.5 + subP * 0.75 + driftY * 0.3,
+        -Math.cos(galleryAngle) * galleryRadius
+      );
+      galleryTarget.current.set(0, 0.48, 0);
+
+      desiredPos.current.lerp(galleryPos.current, wGallery);
+      desiredTarget.current.lerp(galleryTarget.current, wGallery);
+    }
+
+    // 4. Smoothly blend -> Configurator interactive showroom framing
+    if (wConfig > 0) {
+      const offsetX = isMobile ? 0 : 0.92;
+      if (cameraPreset === 'front') {
+        configPos.current.set(2.55, 1.12, -4.15);
+        configTarget.current.set(offsetX * 0.5, 0.48, -0.2);
+      } else if (cameraPreset === 'side') {
+        configPos.current.set(5.4, 1.08, 0.05);
+        configTarget.current.set(0, 0.5, isMobile ? 0 : 0.52);
+      } else if (cameraPreset === 'rear') {
+        configPos.current.set(-2.95, 1.48, 3.85);
+        configTarget.current.set(-offsetX * 0.45, 0.54, 0.25);
+      } else if (cameraPreset === 'top') {
+        configPos.current.set(1.55, 4.95, -2.05);
+        configTarget.current.set(0, 0.22, 0.15);
+      } else {
+        // 'auto' gentle turntable sweep in configurator
+        const angle = -0.62 + Math.sin(t * 0.22) * 0.35;
+        const radius = isMobile ? 5.65 : 4.88;
+        configPos.current.set(
+          Math.sin(angle) * radius,
+          1.3 + driftY,
+          -Math.cos(angle) * radius
+        );
+        configTarget.current.set(isMobile ? 0 : -0.72, 0.5, 0.05);
+      }
+
+      desiredPos.current.lerp(configPos.current, wConfig);
+      desiredTarget.current.lerp(configTarget.current, wConfig);
+    }
+
+    const lambda = 5.2;
+    currentPos.current.x = THREE.MathUtils.damp(currentPos.current.x, desiredPos.current.x, lambda, dt);
+    currentPos.current.y = THREE.MathUtils.damp(currentPos.current.y, desiredPos.current.y, lambda, dt);
+    currentPos.current.z = THREE.MathUtils.damp(currentPos.current.z, desiredPos.current.z, lambda, dt);
+
+    currentTarget.current.x = THREE.MathUtils.damp(currentTarget.current.x, desiredTarget.current.x, lambda, dt);
+    currentTarget.current.y = THREE.MathUtils.damp(currentTarget.current.y, desiredTarget.current.y, lambda, dt);
+    currentTarget.current.z = THREE.MathUtils.damp(currentTarget.current.z, desiredTarget.current.z, lambda, dt);
 
     camera.position.copy(currentPos.current);
     camera.lookAt(currentTarget.current);
 
     if (accentLightRef.current) {
       accentLightRef.current.color.lerp(targetAccent, 1 - Math.exp(-4 * dt));
+    }
+
+    // Smoothly sync backdrop dim scrim inside R3F's single RAF loop; mutate DOM only on change
+    if (scrimRef.current) {
+      const targetScrim = THREE.MathUtils.clamp(s.backdropDim * 0.72, 0, 0.85);
+      let nextScrim = THREE.MathUtils.damp(scrimOpacityRef.current, targetScrim, 7.5, dt);
+      if (Math.abs(nextScrim - targetScrim) < 0.001) {
+        nextScrim = targetScrim;
+      }
+      scrimOpacityRef.current = nextScrim;
+      const roundedScrim = Math.round(nextScrim * 1000) / 1000;
+      if (roundedScrim !== lastWrittenScrimRef.current) {
+        lastWrittenScrimRef.current = roundedScrim;
+        scrimRef.current.style.opacity = String(roundedScrim);
+      }
     }
   });
 
@@ -564,25 +605,10 @@ export const Scene3D: React.FC<Scene3DProps> = ({
 }) => {
   const scrimRef = useRef<HTMLDivElement>(null);
 
-  // Sync backdrop dim scrim via RAF without React re-renders
-  useEffect(() => {
-    let rafId = 0;
-    const syncScrim = () => {
-      if (scrimRef.current) {
-        const dim = scrollRef.current.backdropDim;
-        scrimRef.current.style.opacity = String(dim * 0.72);
-      }
-      rafId = requestAnimationFrame(syncScrim);
-    };
-    rafId = requestAnimationFrame(syncScrim);
-    return () => cancelAnimationFrame(rafId);
-  }, [scrollRef]);
-
   return (
     <div className="fixed inset-0 z-0 pointer-events-none select-none">
       <Canvas
-        shadows
-        dpr={[1, 2]}
+        dpr={[1, 1.5]}
         camera={{ position: [-2.95, 1.12, -3.65], fov: 36, near: 0.1, far: 100 }}
         gl={{
           antialias: true,
@@ -596,20 +622,7 @@ export const Scene3D: React.FC<Scene3DProps> = ({
 
         {/* Studio Key & Rim Lighting */}
         <ambientLight intensity={0.3} />
-        <directionalLight
-          position={[5, 8, -4]}
-          intensity={2.45}
-          castShadow
-          shadow-mapSize-width={1024}
-          shadow-mapSize-height={1024}
-          shadow-camera-near={1}
-          shadow-camera-far={24}
-          shadow-camera-left={-4.5}
-          shadow-camera-right={4.5}
-          shadow-camera-top={4.5}
-          shadow-camera-bottom={-4.5}
-          shadow-bias={-0.0004}
-        />
+        <directionalLight position={[5, 8, -4]} intensity={2.45} />
         <spotLight
           position={[0, 7.5, 0]}
           angle={0.62}
@@ -680,6 +693,7 @@ export const Scene3D: React.FC<Scene3DProps> = ({
 
         <CameraRig
           scrollRef={scrollRef}
+          scrimRef={scrimRef}
           cameraPreset={cameraPreset}
           accentHex={paint.accent}
         />
@@ -688,7 +702,7 @@ export const Scene3D: React.FC<Scene3DProps> = ({
       {/* Dynamic dark carbon scrim for text-heavy sections */}
       <div
         ref={scrimRef}
-        className="absolute inset-0 bg-[#0b0c0e] transition-opacity duration-300"
+        className="absolute inset-0 bg-[#0b0c0e]"
         style={{ opacity: 0 }}
       />
       {/* Subtle bottom vignette */}

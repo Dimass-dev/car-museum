@@ -20,6 +20,7 @@ export const OrbitSection: React.FC<OrbitSectionProps> = ({ scrollRef, accentHex
   const ringRef = useRef<SVGCircleElement>(null);
   const progressBarRef = useRef<HTMLDivElement>(null);
   const chapterIndexRef = useRef<number>(0);
+  const lastDegRef = useRef<number>(-1);
   const [activeChapter, setActiveChapter] = useState<number>(0);
 
   useEffect(() => {
@@ -31,7 +32,7 @@ export const OrbitSection: React.FC<OrbitSectionProps> = ({ scrollRef, accentHex
       start: 'top top',
       end: '+=240%',
       pin: true,
-      scrub: 1,
+      scrub: true,
       anticipatePin: 1,
       onUpdate: (self) => {
         const p = self.progress;
@@ -40,7 +41,8 @@ export const OrbitSection: React.FC<OrbitSectionProps> = ({ scrollRef, accentHex
 
         // Direct DOM updates for 360° telemetry HUD
         const deg = Math.round(p * 360);
-        if (degreeRef.current) {
+        if (degreeRef.current && deg !== lastDegRef.current) {
+          lastDegRef.current = deg;
           degreeRef.current.textContent = `${String(deg).padStart(3, '0')}°`;
         }
         if (ringRef.current) {

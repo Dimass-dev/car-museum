@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import gsap from 'gsap';
 import type { ScrollStateRef, SectionId } from '../types/scene';
 
 interface NavbarProps {
@@ -20,19 +21,27 @@ export const Navbar: React.FC<NavbarProps> = ({ scrollRef, accentHex, onNavigate
   const pctRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
-    let rafId = 0;
+    let lastBarProgress = -1;
+    let lastPct = -1;
+
     const update = () => {
       const p = scrollRef.current.progress;
-      if (barRef.current) {
-        barRef.current.style.transform = `scaleX(${p})`;
+      const roundedBar = Math.round(p * 1000) / 1000;
+      if (barRef.current && roundedBar !== lastBarProgress) {
+        lastBarProgress = roundedBar;
+        barRef.current.style.transform = `scaleX(${roundedBar})`;
       }
-      if (pctRef.current) {
-        pctRef.current.textContent = `${String(Math.round(p * 100)).padStart(3, '0')}%`;
+      const pct = Math.round(p * 100);
+      if (pctRef.current && pct !== lastPct) {
+        lastPct = pct;
+        pctRef.current.textContent = `${String(pct).padStart(3, '0')}%`;
       }
-      rafId = requestAnimationFrame(update);
     };
-    rafId = requestAnimationFrame(update);
-    return () => cancelAnimationFrame(rafId);
+
+    gsap.ticker.add(update);
+    return () => {
+      gsap.ticker.remove(update);
+    };
   }, [scrollRef]);
 
   return (
