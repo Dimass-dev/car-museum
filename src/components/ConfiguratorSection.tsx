@@ -24,11 +24,11 @@ interface ConfiguratorSectionProps {
 }
 
 const CAMERA_OPTIONS: Array<{ id: CameraPreset; label: string }> = [
-  { id: 'auto', label: 'Авто' },
-  { id: 'front', label: '3/4 Спереди' },
-  { id: 'side', label: 'Профиль' },
-  { id: 'rear', label: 'Корма V8' },
-  { id: 'top', label: 'Сверху' },
+  { id: 'auto', label: 'Auto' },
+  { id: 'front', label: '3/4 Front' },
+  { id: 'side', label: 'Profile' },
+  { id: 'rear', label: 'Rear V8' },
+  { id: 'top', label: 'Top' },
 ];
 
 export const ConfiguratorSection: React.FC<ConfiguratorSectionProps> = ({
@@ -86,10 +86,10 @@ export const ConfiguratorSection: React.FC<ConfiguratorSectionProps> = ({
                 className="h-1.5 w-5 transition-colors duration-300"
                 style={{ backgroundColor: selectedPaint.accent }}
               />
-              <span>05 / 05 · АТЕЛЬЕ FERRARI MARANELLO</span>
+              <span>05 / 05 · ATELIER MARANELLO STUDIO</span>
             </div>
             <h2 className="mt-2 font-display text-4xl sm:text-5xl font-bold uppercase tracking-tight text-[#F4F6F9]">
-              КОНФИГУРАТОР ПОКРЫТИЯ
+              PAINT &amp; TRIM CONFIGURATOR
             </h2>
           </div>
 
@@ -97,7 +97,7 @@ export const ConfiguratorSection: React.FC<ConfiguratorSectionProps> = ({
           <div className="glass-panel p-1.5 flex flex-wrap items-center gap-1">
             <span className="px-2.5 font-mono-tech text-[10px] tracking-[0.18em] text-[#667085] uppercase flex items-center gap-1.5">
               <Eye className="h-3.5 w-3.5" />
-              РАКУРС
+              ANGLE
             </span>
             {CAMERA_OPTIONS.map((cam) => {
               const active = cameraPreset === cam.id;
@@ -140,10 +140,10 @@ export const ConfiguratorSection: React.FC<ConfiguratorSectionProps> = ({
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2 font-mono-tech text-[10px] tracking-[0.22em] text-[#98A2B3] uppercase">
                 <Sparkles className="h-3.5 w-3.5 text-[#E11D2E]" />
-                <span>ЛАКОКРАСОЧНОЕ ПОКРЫТИЕ</span>
+                <span>EXTERIOR PAINTWORK</span>
               </div>
               <span className="font-mono-tech text-[10px] tracking-[0.18em] text-[#667085]">
-                КОД КРАСКИ: {selectedPaint.code}
+                PAINT CODE: {selectedPaint.code}
               </span>
             </div>
 
@@ -186,7 +186,7 @@ export const ConfiguratorSection: React.FC<ConfiguratorSectionProps> = ({
                         isSelected ? 'text-[#F4F6F9]' : 'text-[#667085] group-hover:text-[#98A2B3]'
                       }`}
                     >
-                      {preset.ruName}
+                      {preset.name}
                     </span>
                   </motion.button>
                 );
@@ -222,7 +222,7 @@ export const ConfiguratorSection: React.FC<ConfiguratorSectionProps> = ({
             <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.08] pt-4">
               <div className="flex items-center gap-2 font-mono-tech text-[10px] tracking-[0.2em] text-[#98A2B3] uppercase">
                 <Layers className="h-3.5 w-3.5" />
-                <span>ДИСКИ И ОТДЕЛКА</span>
+                <span>WHEELS &amp; TRIM</span>
               </div>
               <div className="flex flex-wrap gap-2">
                 {TRIM_PRESETS.map((opt) => (
@@ -247,7 +247,7 @@ export const ConfiguratorSection: React.FC<ConfiguratorSectionProps> = ({
           <div className="lg:col-span-5 glass-panel p-6 sm:p-7 flex flex-col justify-between">
             <div>
               <div className="font-mono-tech text-[10px] tracking-[0.22em] text-[#667085] uppercase">
-                СВОДКА КОНФИГУРАЦИИ
+                CONFIGURATION SUMMARY
               </div>
               <div className="mt-2 font-display text-2xl sm:text-3xl font-bold uppercase text-[#F4F6F9]">
                 FERRARI 458 ITALIA
@@ -255,20 +255,20 @@ export const ConfiguratorSection: React.FC<ConfiguratorSectionProps> = ({
 
               <dl className="mt-5 space-y-2.5 border-y border-white/[0.08] py-4 font-mono-tech text-xs">
                 <div className="flex justify-between gap-3">
-                  <dt className="text-[#667085]">КУЗОВ</dt>
-                  <dd className="text-[#F4F6F9] text-right">{selectedPaint.ruName}</dd>
+                  <dt className="text-[#667085]">EXTERIOR</dt>
+                  <dd className="text-[#F4F6F9] text-right">{selectedPaint.name}</dd>
                 </div>
                 <div className="flex justify-between gap-3">
-                  <dt className="text-[#667085]">ДИСКИ И САЛОН</dt>
+                  <dt className="text-[#667085]">WHEELS &amp; CABIN</dt>
                   <dd className="text-[#F4F6F9] text-right">{activeTrim.label}</dd>
                 </div>
                 <div className="flex justify-between gap-3">
-                  <dt className="text-[#667085]">ДВИГАТЕЛЬ</dt>
-                  <dd className="text-[#F4F6F9] text-right">4.5 V8 F136 · 570 Л.С.</dd>
+                  <dt className="text-[#667085]">POWERTRAIN</dt>
+                  <dd className="text-[#F4F6F9] text-right">4.5L V8 F136 · 570 PS</dd>
                 </div>
                 <div className="flex justify-between gap-3">
-                  <dt className="text-[#667085]">ТОРМОЗА</dt>
-                  <dd className="text-[#F4F6F9] text-right">Brembo CCM 398 мм</dd>
+                  <dt className="text-[#667085]">BRAKES</dt>
+                  <dd className="text-[#F4F6F9] text-right">Brembo CCM 398 mm</dd>
                 </div>
               </dl>
             </div>
@@ -283,7 +283,7 @@ export const ConfiguratorSection: React.FC<ConfiguratorSectionProps> = ({
                   className="w-full py-4 font-mono-tech text-xs font-semibold tracking-[0.22em] text-white uppercase transition-colors"
                   style={{ backgroundColor: selectedPaint.accent }}
                 >
-                  ЗАБРОНИРОВАТЬ ПРИВАТНЫЙ ПОКАЗ
+                  REQUEST PRIVATE VIEWING
                 </motion.button>
               ) : (
                 <AnimatePresence mode="wait">
@@ -299,13 +299,13 @@ export const ConfiguratorSection: React.FC<ConfiguratorSectionProps> = ({
                       <input
                         type="text"
                         required
-                        placeholder="Ваше имя"
+                        placeholder="Your name"
                         className="w-full border border-white/15 bg-[#07080a]/90 px-3.5 py-2.5 text-xs text-white placeholder-[#667085] focus:border-white/50 focus:outline-none"
                       />
                       <input
                         type="email"
                         required
-                        placeholder="Email для приглашения"
+                        placeholder="Email for invitation"
                         className="w-full border border-white/15 bg-[#07080a]/90 px-3.5 py-2.5 text-xs text-white placeholder-[#667085] focus:border-white/50 focus:outline-none"
                       />
                       <div className="flex gap-2">
@@ -314,14 +314,14 @@ export const ConfiguratorSection: React.FC<ConfiguratorSectionProps> = ({
                           className="flex-1 py-2.5 font-mono-tech text-[11px] font-semibold tracking-[0.18em] text-white uppercase"
                           style={{ backgroundColor: selectedPaint.accent }}
                         >
-                          ПОДТВЕРДИТЬ
+                          CONFIRM REQUEST
                         </button>
                         <button
                           type="button"
                           onClick={() => setBookingOpen(false)}
                           className="border border-white/15 px-3 py-2.5 font-mono-tech text-[11px] text-[#98A2B3] hover:text-white"
                         >
-                          ОТМЕНА
+                          CANCEL
                         </button>
                       </div>
                     </motion.form>
@@ -332,8 +332,8 @@ export const ConfiguratorSection: React.FC<ConfiguratorSectionProps> = ({
                       animate={{ opacity: 1, scale: 1 }}
                       className="border border-emerald-500/40 bg-emerald-500/10 p-4 font-mono-tech text-xs text-emerald-300"
                     >
-                      Заявка на приватный просмотр Ferrari 458 Italia ({selectedPaint.ruName})
-                      зафиксирована. Спецификация отправлена куратору Atelier Maranello.
+                      Private viewing request for the Ferrari 458 Italia ({selectedPaint.name} ·{' '}
+                      {activeTrim.label}) recorded. Concept demo only — no data was transmitted.
                     </motion.div>
                   )}
                 </AnimatePresence>
@@ -342,10 +342,32 @@ export const ConfiguratorSection: React.FC<ConfiguratorSectionProps> = ({
           </div>
         </div>
 
-        {/* Footer Attribution */}
-        <footer className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-white/[0.08] pt-6 font-mono-tech text-[10px] tracking-[0.18em] text-[#667085] uppercase">
-          <span>FERRARI 458 ITALIA (TIPO F142) · ЦИФРОВАЯ ЭКСПОЗИЦИЯ</span>
-          <span>REACT THREE FIBER · GSAP SCROLLTRIGGER · LENIS · FRAMER MOTION</span>
+        {/* Footer Disclaimer & Model Attribution */}
+        <footer className="mt-10 border-t border-white/[0.08] pt-6 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-4 font-mono-tech text-[10px] tracking-[0.18em] text-[#98A2B3] uppercase">
+            <span>UNOFFICIAL CONCEPT / TECHNICAL DEMO · PORTFOLIO SHOWCASE</span>
+            <span className="text-[#667085]">
+              REACT THREE FIBER · GSAP SCROLLTRIGGER · LENIS · FRAMER MOTION
+            </span>
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-3 text-[11px] leading-relaxed text-[#667085]">
+            <p className="max-w-3xl">
+              Independent interactive 3D showroom &amp; product configurator demo created strictly
+              for portfolio showcase purposes. Not affiliated with, sponsored by, or endorsed by
+              Ferrari S.p.A. All vehicle names and trademarks belong to their respective owners.
+            </p>
+            <p className="font-mono-tech text-[10px] tracking-[0.1em] text-[#98A2B3]">
+              3D Model:{' '}
+              <a
+                href="https://github.com/mrdoob/three.js/blob/dev/examples/models/gltf/ferrari.glb"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline decoration-white/30 underline-offset-4 transition-colors hover:text-white"
+              >
+                mrdoob/three.js (examples/models/gltf/ferrari.glb)
+              </a>
+            </p>
+          </div>
         </footer>
       </div>
     </section>

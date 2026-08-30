@@ -17,7 +17,7 @@ function formatTelemetryNumber(val: number, decimals: number): string {
   }
   return Math.round(val)
     .toString()
-    .replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+    .replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 }
 
 export const TelemetrySection: React.FC<TelemetrySectionProps> = ({
@@ -118,16 +118,17 @@ export const TelemetrySection: React.FC<TelemetrySectionProps> = ({
           <div>
             <div className="flex items-center gap-2.5 font-mono-tech text-[11px] tracking-[0.22em] text-[#98A2B3] uppercase">
               <span className="h-1.5 w-5" style={{ backgroundColor: accentHex }} />
-              <span>03 / 05 · ТЕЛЕМЕТРИЯ ПРОИЗВОДИТЕЛЬНОСТИ</span>
+              <span>03 / 05 · PERFORMANCE TELEMETRY</span>
             </div>
             <h2 className="mt-3 font-display text-4xl sm:text-5xl lg:text-6xl font-bold uppercase tracking-tight text-[#F4F6F9]">
-              ЦИФРЫ, РОЖДЁННЫЕ НА ФЬОРАНО
+              NUMBERS BORN AT FIORANO
             </h2>
           </div>
 
           <p className="max-w-md text-sm leading-relaxed text-[#98A2B3]">
-            Настройка шасси и электроники 458 Italia велась при участии Михаэля Шумахера на заводском
-            треке Фьорано — от логики E-Diff3 до отклика атмосферного V8 F136 на 9 000 об/мин.
+            Chassis dynamics and electronic controls were honed alongside Michael Schumacher at
+            Ferrari&apos;s Fiorano test track — from E-Diff3 torque vectoring to the immediate
+            response of the 9,000 RPM F136 V8.
           </p>
         </div>
 
@@ -190,11 +191,11 @@ export const TelemetrySection: React.FC<TelemetrySectionProps> = ({
                 style={{ backgroundColor: accentHex }}
               />
               <span className="font-mono-tech text-xs tracking-[0.22em] text-[#E4E7EC] uppercase">
-                ДИАПАЗОН ОБОРОТОВ 4.5 V8 F136 · КРАСНАЯ ЗОНА 9 000 ОБ/МИН
+                4.5L V8 F136 REV BAND · 9,000 RPM REDLINE
               </span>
             </div>
             <span className="font-mono-tech text-xs text-[#98A2B3]">
-              ПОРЯДОК РАБОТЫ: 1-5-3-7-4-8-2-6
+              FIRING ORDER: 1-5-3-7-4-8-2-6
             </span>
           </div>
 

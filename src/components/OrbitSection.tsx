@@ -84,10 +84,10 @@ export const OrbitSection: React.FC<OrbitSectionProps> = ({ scrollRef, accentHex
         <div>
           <div className="flex items-center gap-2.5 font-mono-tech text-[11px] tracking-[0.22em] text-[#98A2B3] uppercase">
             <span className="h-1.5 w-5" style={{ backgroundColor: accentHex }} />
-            <span>02 / 05 · 360° ШОУРУМ</span>
+            <span>02 / 05 · 360° SHOWROOM</span>
           </div>
           <h2 className="mt-2 font-display text-3xl sm:text-4xl font-bold uppercase tracking-wide text-[#F4F6F9]">
-            ИНЖЕНЕРНЫЙ ОБЛЕТ
+            ENGINEERING ORBIT
           </h2>
         </div>
 
@@ -125,13 +125,13 @@ export const OrbitSection: React.FC<OrbitSectionProps> = ({ scrollRef, accentHex
           </div>
           <div className="hidden sm:block">
             <div className="font-mono-tech text-[10px] tracking-[0.22em] text-[#667085] uppercase">
-              ОРБИТА КАМЕРЫ
+              CAMERA ORBIT
             </div>
             <div className="mt-1 font-mono-tech text-xs font-medium text-[#E4E7EC]">
               {chapter.angleRange}
             </div>
             <div className="mt-1 font-mono-tech text-[10px] tracking-[0.16em] text-[#98A2B3]">
-              СЕКТОР {chapter.index} / 03
+              SECTOR {chapter.index} / 03
             </div>
           </div>
         </div>
@@ -156,7 +156,7 @@ export const OrbitSection: React.FC<OrbitSectionProps> = ({ scrollRef, accentHex
 
               <div className="flex items-center justify-between font-mono-tech text-[10px] tracking-[0.22em] text-[#98A2B3] uppercase">
                 <span>
-                  ГЛАВА {chapter.index} · {chapter.tag}
+                  CHAPTER {chapter.index} · {chapter.tag}
                 </span>
                 <span className="text-[#E4E7EC]">{chapter.angleRange}</span>
               </div>
@@ -192,7 +192,7 @@ export const OrbitSection: React.FC<OrbitSectionProps> = ({ scrollRef, accentHex
         {/* Chapter Indicator Stepper */}
         <div className="glass-panel px-5 py-4 w-full lg:w-80">
           <div className="flex items-center justify-between font-mono-tech text-[10px] tracking-[0.2em] text-[#667085] uppercase mb-3">
-            <span>ПРОГРЕСС ОСМОТРА</span>
+            <span>INSPECTION PROGRESS</span>
             <span className="text-[#E4E7EC]">360° LIVE</span>
           </div>
           <div className="h-1 w-full bg-white/10 overflow-hidden mb-4">

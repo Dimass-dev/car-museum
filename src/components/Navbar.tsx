@@ -9,11 +9,11 @@ interface NavbarProps {
 }
 
 const NAV_ITEMS: Array<{ id: SectionId; label: string; index: string }> = [
-  { id: 'hero', label: 'ОБЗОР', index: '01' },
-  { id: 'orbit', label: '360° ШОУРУМ', index: '02' },
-  { id: 'telemetry', label: 'ТЕЛЕМЕТРИЯ', index: '03' },
-  { id: 'gallery', label: 'ДЕТАЛИ', index: '04' },
-  { id: 'configurator', label: 'КОНФИГУРАТОР', index: '05' },
+  { id: 'hero', label: 'OVERVIEW', index: '01' },
+  { id: 'orbit', label: '360° SHOWROOM', index: '02' },
+  { id: 'telemetry', label: 'TELEMETRY', index: '03' },
+  { id: 'gallery', label: 'DETAILS', index: '04' },
+  { id: 'configurator', label: 'CONFIGURATOR', index: '05' },
 ];
 
 export const Navbar: React.FC<NavbarProps> = ({ scrollRef, accentHex, onNavigate }) => {
@@ -106,7 +106,7 @@ export const Navbar: React.FC<NavbarProps> = ({ scrollRef, accentHex, onNavigate
             onClick={() => onNavigate('configurator')}
             className="border border-[#E11D2E]/60 bg-[#E11D2E]/15 px-3.5 py-1.5 font-mono-tech text-[10px] font-semibold tracking-[0.2em] text-[#F4F6F9] uppercase transition-all hover:bg-[#E11D2E] hover:border-[#E11D2E]"
           >
-            ЦВЕТА И СПЕКИ
+            PAINT &amp; SPECS
           </button>
         </div>
       </div>

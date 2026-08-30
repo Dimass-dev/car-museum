@@ -138,7 +138,7 @@ export const App: React.FC = () => {
               />
             </div>
             <p className="mt-3 font-mono-tech text-[10px] tracking-[0.26em] text-[#667085] uppercase">
-              ЗАГРУЗКА 3D-ШОУРУМА MARANELLO
+              LOADING MARANELLO 3D SHOWROOM
             </p>
           </motion.div>
         )}

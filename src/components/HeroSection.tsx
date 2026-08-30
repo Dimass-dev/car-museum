@@ -43,7 +43,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ accentHex, onNavigate 
             className="inline-block h-2 w-2"
             style={{ backgroundColor: accentHex }}
           />
-          <span>FERRARI S.P.A. · MARANELLO · PININFARINA</span>
+          <span>MARANELLO · PININFARINA · CONCEPT SHOWROOM</span>
         </div>
         <div className="hero-reveal flex items-center gap-6 font-mono-tech text-[11px] tracking-[0.2em] text-[#667085]">
           <span>CHASSIS: TIPO F142</span>
@@ -61,7 +61,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ accentHex, onNavigate 
               style={{ backgroundColor: accentHex }}
             />
             <span className="font-mono-tech text-[11px] font-medium tracking-[0.22em] text-[#E4E7EC] uppercase">
-              АТМОСФЕРНЫЙ V8 · 9 000 ОБ/МИН
+              NATURALLY ASPIRATED V8 · 9,000 RPM
             </span>
           </div>
 
@@ -73,8 +73,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ accentHex, onNavigate 
           </h1>
 
           <p className="hero-reveal mt-6 max-w-md text-sm sm:text-base leading-relaxed text-[#B8C0CC]">
-            Последняя атмосферная берлинетта V8 из Маранелло в кузове Pininfarina. Плоский коленвал,
-            570 л.с. на 9 000 об/мин, сухая масса 1 380 кг и технологии Формулы-1 в каждом повороте.
+            The final naturally aspirated mid-engine V8 berlinetta from Maranello, sculpted by
+            Pininfarina. Flat-plane crank, 570 PS at 9,000 RPM, 1,380 kg dry weight, and Formula 1
+            engineering through every apex.
           </p>
 
           {/* Action Buttons */}
@@ -85,7 +86,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ accentHex, onNavigate 
               className="group inline-flex items-center gap-3 bg-[#E11D2E] px-6 py-3.5 font-mono-tech text-xs font-semibold tracking-[0.2em] text-white uppercase transition-all hover:bg-[#ff2a3c]"
             >
               <Gauge className="h-4 w-4" />
-              <span>ОСМОТР 360°</span>
+              <span>360° SHOWROOM</span>
               <ArrowDownRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:translate-y-0.5" />
             </button>
 
@@ -95,7 +96,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ accentHex, onNavigate 
               className="inline-flex items-center gap-2.5 border border-white/20 bg-[#0b0c0e]/75 px-6 py-3.5 font-mono-tech text-xs font-medium tracking-[0.2em] text-[#E4E7EC] uppercase backdrop-blur-md transition-all hover:border-white/50 hover:bg-white/[0.06]"
             >
               <Sliders className="h-4 w-4 text-[#E11D2E]" />
-              <span>КОНФИГУРАТОР</span>
+              <span>CONFIGURATOR</span>
             </button>
           </div>
         </div>
@@ -105,10 +106,10 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ accentHex, onNavigate 
       <div className="relative mx-auto w-full max-w-7xl">
         <div className="hero-reveal grid grid-cols-2 sm:grid-cols-4 gap-px bg-white/[0.08] border border-white/[0.08] backdrop-blur-md">
           {[
-            { label: '0–100 КМ/Ч', value: '3.4 С' },
-            { label: 'МОЩНОСТЬ', value: '570 Л.С.' },
-            { label: 'МАКС. СКОРОСТЬ', value: '325 КМ/Ч' },
-            { label: 'ОТСЕЧКА', value: '9 000 ОБ/МИН' },
+            { label: '0–100 KM/H', value: '3.4 S' },
+            { label: 'OUTPUT', value: '570 PS' },
+            { label: 'TOP SPEED', value: '325 KM/H' },
+            { label: 'REDLINE', value: '9,000 RPM' },
           ].map((stat) => (
             <div
               key={stat.label}
@@ -126,7 +127,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ accentHex, onNavigate 
 
         {/* Scroll Cue */}
         <div className="hero-reveal mt-5 flex items-center justify-between font-mono-tech text-[10px] tracking-[0.24em] text-[#667085] uppercase">
-          <span>ПРОКРУТИТЕ ДЛЯ АКТИВАЦИИ 360° ШОУРУМА</span>
+          <span>SCROLL TO EXPLORE 360° SHOWROOM</span>
           <span className="flex items-center gap-2 text-[#98A2B3]">
             <span className="h-px w-8 bg-[#E11D2E]" />
             <span>01 / 05</span>

@@ -80,7 +80,7 @@ const TechnicalDiagram: React.FC<{
         {/* Dimension callouts */}
         <line x1="58" y1="194" x2="496" y2="194" stroke="rgba(228,231,236,0.35)" strokeWidth="1" />
         <text x="236" y="188" fill="#98A2B3" fontSize="10" fontFamily="JetBrains Mono">
-          L = 4 527 MM
+          L = 4,527 MM
         </text>
         <text x="366" y="88" fill={accentHex} fontSize="10" fontFamily="JetBrains Mono">
           PININFARINA AERO
@@ -145,7 +145,7 @@ const TechnicalDiagram: React.FC<{
           fontSize="11"
           fontFamily="JetBrains Mono"
         >
-          9 000 RPM
+          9,000 RPM
         </text>
         <text
           x="170"
@@ -360,16 +360,16 @@ export const DetailGallery: React.FC<DetailGalleryProps> = ({ scrollRef, accentH
           <div>
             <div className="flex items-center gap-2.5 font-mono-tech text-[11px] tracking-[0.22em] text-[#98A2B3] uppercase">
               <span className="h-1.5 w-5" style={{ backgroundColor: accentHex }} />
-              <span>04 / 05 · ГАЛЕРЕЯ ИНЖЕНЕРНЫХ ДЕТАЛЕЙ</span>
+              <span>04 / 05 · ENGINEERING DETAIL GALLERY</span>
             </div>
             <h2 className="mt-3 font-display text-4xl sm:text-5xl lg:text-6xl font-bold uppercase tracking-tight text-[#F4F6F9]">
-              АНАТОМИЯ 458 ITALIA
+              ANATOMY OF THE 458 ITALIA
             </h2>
           </div>
 
           <p className="max-w-md text-sm leading-relaxed text-[#98A2B3]">
-            Каждая линия кузова Tipo F142 подчинена аэродинамической функции — от гибких передних
-            крылышек до прозрачного капота над атмосферным восьмицилиндровым блоком F136.
+            Every line of the Tipo F142 serves an aerodynamic purpose — from deformable front
+            aeroelastic winglets to the glazed decklid framing the naturally aspirated F136 V8.
           </p>
         </div>
 

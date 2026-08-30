@@ -23,7 +23,6 @@ export interface ScrollStateRef {
 export interface PaintPreset {
   id: string;
   name: string;
-  ruName: string;
   code: string;
   hex: string;
   swatchHex: string;
